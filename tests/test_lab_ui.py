@@ -53,3 +53,28 @@ def test_restore_recipe_and_show_nonconvergence_warning():
     assert page.warning
     click(page, "Inspect a fix")
     assert page.warning
+
+
+def test_new_repository_delete_and_reset_owner_row():
+    scan_paths = list((ROOT / "results" / "repositories").glob("**/scan.json"))
+    if not scan_paths:
+        return
+    scan = json.loads(scan_paths[0].read_bytes())
+    page = AppTest.from_file(str(ROOT / "app" / "lab" / "setup.py"), default_timeout=30)
+    page.session_state["setup_scan"] = scan
+    page.session_state["setup_stage"] = "ownership"
+    page.run()
+    assert not page.exception
+    initial_count = len(page.data_editor[0].value)
+    assert len(page.selectbox[0].options) == initial_count
+
+    # Delete the selected owner row
+    click(page, "Delete row")
+    assert len(page.data_editor[0].value) == initial_count - 1
+    assert len(page.selectbox[0].options) == initial_count - 1
+
+    # Reset back to suggested
+    click(page, "Reset suggested")
+    assert len(page.data_editor[0].value) == initial_count
+    assert len(page.selectbox[0].options) == initial_count
+

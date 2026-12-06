@@ -181,9 +181,45 @@ def mapping(scan):
              "Give each agent one or more comma-separated paths. The most specific file or folder wins.")
     edited = st.data_editor([{"Agent": g["name"], "Paths": ", ".join(g["paths"])} for g in initial],
                             num_rows="dynamic", hide_index=True, key="owners_editor", width="stretch")
+
+    all_rows = []
+    for r in (edited if isinstance(edited, list) else edited.to_dict("records")):
+        name = (r.get("Agent") or "").strip()
+        paths = [p.strip() for p in (r.get("Paths") or "").split(",") if p.strip()]
+        all_rows.append({"name": name, "paths": paths})
+
+    del_col, btn_col, reset_col = st.columns([3, 1, 1.2])
+    with del_col:
+        del_idx = st.selectbox(
+            "Select owner to delete",
+            options=list(range(len(all_rows))),
+            format_func=lambda i: f"#{i + 1}: {all_rows[i]['name'] or '(unnamed)'}" + (
+                f" — {', '.join(all_rows[i]['paths'])}" if all_rows[i]['paths'] else ""
+            ),
+            label_visibility="collapsed",
+            key="delete_owner_select",
+            disabled=len(all_rows) == 0,
+        )
+    with btn_col:
+        can_delete = len(all_rows) > 2 and del_idx is not None and 0 <= del_idx < len(all_rows)
+        if st.button("Delete row", disabled=not can_delete, use_container_width=True,
+                     help="Delete the selected module owner row. At least two agents are required."):
+            remaining = [r for idx, r in enumerate(all_rows) if idx != del_idx]
+            st.session_state["setup_groups"] = remaining
+            st.session_state.pop("owners_editor", None)
+            st.rerun()
+    with reset_col:
+        if st.button("Reset suggested", use_container_width=True,
+                     help="Reset module owners to default suggestions."):
+            st.session_state["setup_groups"] = suggestions
+            st.session_state.pop("owners_editor", None)
+            st.rerun()
+
+    st.caption("💡 To delete an owner: choose a row above and click **Delete row**, or select the row's checkbox in the table and click the 🗑️ trash icon in the toolbar (or press Delete).")
+
+    valid_rows = [r for r in all_rows if r["name"] or r["paths"]]
     try:
-        mapping = Ownership([{"name": (r["Agent"] or "").strip(),
-                              "paths": [p.strip() for p in (r["Paths"] or "").split(",") if p.strip()]} for r in edited], roots)
+        mapping = Ownership(valid_rows, roots)
     except ValueError as error:
         st.error(str(error))
         return
