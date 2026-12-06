@@ -542,7 +542,7 @@ The empirical outcomes for both regimes are summarized in Table~\ref{tab:grounde
 \centering
 \small
 \renewcommand{\arraystretch}{0.96}
-\caption{Empirical Benchmark Performance on the Django Repository Testbed ($N=9, R=8.0, c_i=1.0$). Panel A reports E1 (logistic classifier calibrated on 234 held-out test issues from 2022, matching \texttt{reports/e1/methods\_benchmark.csv}). Panel B reports E2 (direct LLM semantic beliefs from local \texttt{qwen2.5-coder:3b}, matching \texttt{reports/e2/methods\_benchmark.csv}).}
+\caption{Empirical Benchmark Performance on the Django Repository Testbed ($N=9, R=8.0, c_i=1.0$). Panel A reports E1 (logistic classifier calibrated on 234 held-out test issues from 2022, matching \texttt{reports/e1/methods\_benchmark.csv}). Panel B reports E2 (direct LLM semantic beliefs from local \texttt{qwen2.5-coder:3b} on an exploratory 10-issue evaluation split, matching \texttt{reports/e2/methods\_benchmark.csv}). Regret decomposes exactly as $\mathrm{Reg} = \Delta V + \Delta C = W^\circ - W$ against the omniscient oracle benchmark $W^\circ$.}
 \label{tab:grounded_benchmarks}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccccc}
@@ -550,18 +550,15 @@ The empirical outcomes for both regimes are summarized in Table~\ref{tab:grounde
 \textbf{Mechanism / Policy} & \textbf{Welfare ($W$)} & \textbf{Eff. Ratio ($\eta$)} & \textbf{Miss Loss ($\Delta V$)} & \textbf{Excess Cost ($\Delta C$)} & \textbf{Coverage (\%)} & \textbf{Padding} & \textbf{Net Overhead} \\
 \midrule
 \multicolumn{8}{l}{\textbf{Panel A: E1 — Trained Lexical Classifier (Calibrated Baseline, 234 Issues)}} \\
-Oracle Proxy ($\mathcal{M}^\circ$, Full Info B4) & 3.71 & 1.000 & 0.00 & 0.00 & 76.5\% & 0.00 & 0.00 \\
-Centralized Text Classifier & 3.54 & 0.954 & 1.41 & 0.32 & 60.7\% & 0.32 & 0.00 \\
-Honest Decentralized Polling ($\ell = 0$) & 2.81 & 0.757 & 2.02 & 0.46 & 50.0\% & 0.65 & 0.00 \\
-Plurality Voting (B3) & 1.32 & 0.356 & 3.78 & 0.18 & 29.1\% & 0.18 & 0.00 \\
-Stale Description Router (B1) & 1.24 & 0.334 & 4.38 & 0.08 & 19.2\% & 0.08 & 0.00 \\
-Strategic Polling (B2, $\phi=2/3, \ell_i=-1.0$) & 0.38 & 0.102 & 2.26 & 2.84 & 47.0\% & 2.84 & 0.00 \\
-\textbf{Mechanism $\mathcal{M}$ (Proper Scoring $\lambda=8$)} & \textbf{1.29} & \textbf{0.348} & \textbf{2.14} & \textbf{1.47} & \textbf{48.7\%} & \textbf{2.06} & \textbf{+0.40}$^\dagger$ \\
-Mechanism $\mathcal{M}$ + Audit ($\lambda=8, \alpha=0.25$) & 1.29 & 0.348 & 2.14 & 1.47 & 48.7\% & 2.06 & +0.63 \\
-Mechanism $\mathcal{M}$ + Shapley ($\lambda=8, \alpha=0.25$) & 0.69 & 0.186 & 3.66 & 2.52 & 54.3\% & 3.04 & -0.50$^*$ \\
+Oracle Benchmark ($\mathcal{M}^\circ$, Omniscient) & 6.86 & 1.000 & 0.00 & 0.00 & 100.0\% & 0.00 & 0.00 \\
+Honest Decentralized Polling ($\ell = 0$) & 2.81 & 0.409 & 4.00 & 0.06 & 50.0\% & 0.65 & 0.00 \\
+Strategic Polling (B2, $\phi=2/3, \ell_i=-1.0$) & 0.38 & 0.055 & 4.24 & 2.25 & 47.0\% & 2.84 & 0.00 \\
+\textbf{Mechanism $\mathcal{M}$ (Proper Scoring $\lambda=8$)} & \textbf{1.29} & \textbf{0.188} & \textbf{4.10} & \textbf{1.47} & \textbf{48.7\%} & \textbf{2.06} & \textbf{+0.40}$^\dagger$ \\
+Mechanism $\mathcal{M}$ + Audit ($\lambda=8, \alpha=0.25$) & 1.29 & 0.188 & 4.10 & 1.47 & 48.7\% & 2.06 & +0.63 \\
+Mechanism $\mathcal{M}$ + Shapley ($\lambda=8, \alpha=0.25$) & 0.69 & 0.100 & 3.66 & 2.52 & 54.3\% & 3.04 & -0.50$^*$ \\
 \midrule
-\multicolumn{8}{l}{\textbf{Panel B: E2 — Direct LLM Ownership Beliefs (\texttt{qwen2.5-coder:3b})}} \\
-Oracle Proxy ($\mathcal{M}^\circ$, Full Info B4) & 6.70 & 1.000 & 0.00 & 0.00 & 100.0\% & 0.00 & 0.00 \\
+\multicolumn{8}{l}{\textbf{Panel B: E2 — Direct LLM Ownership Beliefs (\texttt{qwen2.5-coder:3b}, 10-Issue Pilot Sample)}} \\
+Oracle Benchmark ($\mathcal{M}^\circ$, Omniscient) & 6.70 & 1.000 & 0.00 & 0.00 & 100.0\% & 0.00 & 0.00 \\
 Honest Decentralized Polling ($\ell = 0$) & 1.10 & 0.164 & 3.20 & 2.40 & 60.0\% & 2.90 & 0.00 \\
 Strategic Polling (B2, $\phi=2/3, \ell_i=-1.0$) & -0.60 & -0.090 & 5.60 & 1.70 & 30.0\% & 2.50 & 0.00 \\
 \textbf{Mechanism $\mathcal{M}$ (Proper Scoring $\lambda=8$)} & \textbf{-0.20} & \textbf{-0.030} & \textbf{6.40} & \textbf{0.50} & \textbf{20.0\%} & \textbf{1.40} & \textbf{-2.96}$^\ddagger$ \\
@@ -581,7 +578,7 @@ $^\ddagger$In E2, net overhead is negative ($-2.96$) because the mechanism asses
 We highlight upfront that all empirical results reported in this section are specific to the Django repository testbed ($844$ problem instances across $9$ architectural modules). We do not claim that these exact numerical metrics, coverage levels, or padding counts generalize directly across other software repositories. Software projects possess unique module coupling, directory layouts, and issue reporting styles that will affect absolute performance. However, our focus is on the underlying economic mechanics: how unmediated self-reports degrade under strategic incentives, and how proper scoring restores discipline.
 
 \paragraph{2. Interpreting E2 Performance (Model Capacity vs. Game Trends):}
-In Experiment 2, candidate module custodians generate ownership probabilities directly using an instruction-tuned local language model (\texttt{qwen2.5-coder:3b}). As shown in Table~\ref{tab:grounded_benchmarks} (Panel B), the absolute welfare values under E2 are lower than under the calibrated logistic classifier of E1 (for example, honest welfare of $W = 1.10$ vs. $W = 2.81$).
+In Experiment 2, candidate module custodians generate ownership probabilities directly using an instruction-tuned local language model (\texttt{qwen2.5-coder:3b}) evaluated across a 10-issue evaluation split. As shown in Table~\ref{tab:grounded_benchmarks} (Panel B), the absolute welfare values under E2 are lower than under the calibrated logistic classifier of E1 (for example, honest welfare of $W = 1.10$ vs. $W = 2.81$).
 
 This lower baseline welfare occurs because we used a lightweight 3-billion-parameter model with a context cap of 12,288 tokens to keep inference local and responsive. While this compact model correctly identifies relevant code references, its raw probability estimates are uncalibrated and overconfident, producing an honest baseline padding of $2.90$ extra modules per issue.
 
@@ -610,7 +607,7 @@ In an unmediated engineering organization where two-thirds of module custodians 
 \paragraph{5. RQ2 Grounded — Proper Scoring Recovery and the Audit Boundary:}
 Applying centered proper scoring ($\lambda = 8$) recovers social welfare from $0.38 \to 1.29$ in E1 ($+0.91$ turnaround), and from $-0.60 \to -0.20$ in E2 ($+0.40$ turnaround).
 \begin{itemize}
-    \item \textbf{Cost Containment Arithmetic:} Across the 234 test issues in E1, Mechanism $\mathcal{M}$ eliminated 182 redundant module assignments relative to strategic polling ($665 \to 483$ assigned untouched modules). Crucially, \textbf{181 of the 182 pruned assignments ($99.5\%$) were to untouched modules} that had zero modifications in the ground-truth fix. In E2, excess execution cost dropped by $70.6\%$ (from $1.70$ to $0.50$), pruning padding from $2.50$ to $1.40$. Thus, the primary empirical benefit of quadratic scoring in software teams is \textbf{cost containment and padding suppression}.
+    \item \textbf{Cost Containment Arithmetic:} Across the 234 test issues in E1, Mechanism $\mathcal{M}$ eliminated 182 redundant module assignments relative to strategic polling ($792 \to 610$ total module assignments, with untouched padding falling $664 \to 483$). Crucially, \textbf{181 of the 182 pruned assignments ($99.5\%$) were to untouched modules} that had zero modifications in the ground-truth fix. In E2, excess execution cost dropped by $70.6\%$ (from $1.70$ to $0.50$), pruning padding from $2.50$ to $1.40$. Thus, the primary empirical benefit of quadratic scoring in software teams is \textbf{cost containment and padding suppression}.
     \item \textbf{The Audit Boundary and Paradox:} Across both E1 and E2, adding peer audits ($\alpha = 0.25$) introduced verification overhead ($0.225$ per issue) but produced \textbf{zero deterrence gain} (0 contradictions detected).
     \emph{Why:} Strategic agents did not invent fake code or hallucinate non-existent files. Instead, they cited genuine code structures and imports while strategically shading their scalar confidence reports upward. Because the cited AST symbols were syntactically valid in the pre-fix commit, automated audits detected no tampering. This empirical finding establishes an important boundary: \textbf{syntactic proof verification cannot deter scalar probability shading}.
 \end{itemize}

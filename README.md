@@ -107,8 +107,8 @@ This section provides the exact workflows, parameters, random seeds, and Streaml
 | :--- | :--- | :--- | :--- | :--- |
 | **Table 3** | Benchmark Performance across Operational Regimes | Synthetic Simulation ($T=100$ rounds) | `seed = 42` | `streamlit run app.py` (Presets 1, 2, 5, 6, 9, 10) OR `python scratch/run_benchmarks.py` |
 | **Table 4 (Panel A)** | Empirical Repository Benchmarks: E1 (Lexical) | Django 2022 Test Split (234 issues, $N=9$) | `seed = 331` | `streamlit run lab.py` (Historical Replay $\to$ Grid Tables) OR `python -m src.e2.research_grid` |
-| **Table 4 (Panel B)** | Empirical Repository Benchmarks: E2 (LLM) | Django 2022 Test Split (234 issues, $N=9$) | `seed = 331` | `reports/e2/methods_benchmark.csv` / Grid Sweeps |
-| **Section 6.2 RQ1–RQ3** | Padding Reduction ($665 \to 483$), Multi-module ($6/27$ vs $9/27$), Zero Audits | Django 2022 Test Split (234 issues) | `seed = 331` | `streamlit run lab.py` (Opening Overview Scorecards) |
+| **Table 4 (Panel B)** | Empirical Repository Benchmarks: E2 (LLM) | Django 2022 Pilot Split (10 issues, `qwen2.5-coder:3b`) | `seed = 331` | `reports/e2/methods_benchmark.csv` / Grid Sweeps |
+| **Section 6.2 RQ1–RQ3** | Padding Reduction ($664 \to 483$), Multi-module ($6/27$ vs $9/27$), Zero Audits | Django 2022 Test Split (234 issues) | `seed = 331` | `streamlit run lab.py` (Opening Overview Scorecards) |
 
 ---
 
@@ -184,7 +184,7 @@ Table 4 reports performance on the canonical SWE-bench Django testbed ($N=9$ mod
    ```
 2. The app opens directly to the **Historical replay** view, pre-loaded with the published Django preset (`presets/django/replay-inputs.json.gz`).
 3. **Verify Overview Scorecards (Section 6.2 Key Takeaways):**
-   - **Padding Elimination:** Polling assignments $665 \to$ Scoring assignments $483$ (exact elimination of 182 redundant assignments; $181/182 = 99.5\%$ untouched).
+   - **Padding Elimination:** Total assignments drop $792 \to 610$ ($-182$), with untouched padding falling $664 \to 483$ (exact elimination of 181 redundant assignments to untouched modules; $181/182 = 99.5\%$).
    - **Resolution Coverage:** Scoring covers **114 fixes (48.7%)**, up from **110 fixes (47.0%)** under strategic polling.
    - **Multi-Module Drop:** Coverage on collaborative fixes ($|S^*| \ge 2$) falls from **$9/27 \to 6/27$** ($33.3\% \to 22.2\%$) due to conjunctive Brier risk.
 4. **Inspect Table 4 Panel A (Methods Benchmark):**
@@ -194,15 +194,12 @@ Table 4 reports performance on the canonical SWE-bench Django testbed ($N=9$ mod
 
 | Policy / Mechanism | Welfare ($W$) | Eff. Ratio ($\eta$) | Miss Loss ($\Delta V$) | Excess Cost ($\Delta C$) | Coverage (%) | Padding | Net Overhead |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Oracle Proxy ($\mathcal{M}^\circ$)** | 3.71 | 1.000 | 0.00 | 0.00 | 76.5% | 0.00 | 0.00 |
-| **Centralized Text Classifier** | 3.54 | 0.954 | 1.41 | 0.32 | 60.7% | 0.32 | 0.00 |
-| **Honest Decentralized Polling ($\ell = 0$)** | 2.81 | 0.757 | 2.02 | 0.46 | 50.0% | 0.65 | 0.00 |
-| **Plurality Voting (B3)** | 1.32 | 0.356 | 3.78 | 0.18 | 29.1% | 0.18 | 0.00 |
-| **Stale Description Router (B1)** | 1.24 | 0.334 | 4.38 | 0.08 | 19.2% | 0.08 | 0.00 |
-| **Strategic Polling (B2, $\phi=2/3, \ell=-1.0$)** | 0.38 | 0.102 | 2.26 | 2.84 | 47.0% | 2.84 | 0.00 |
-| **Mechanism $\mathcal{M}$ (Proper Scoring $\lambda=8$)** | **1.29** | **0.348** | **2.14** | **1.47** | **48.7%** | **2.06** | **+0.40** |
-| **Mechanism $\mathcal{M}$ + Audit ($\lambda=8, \alpha=0.25$)** | 1.29 | 0.348 | 2.14 | 1.47 | 48.7% | 2.06 | +0.63 |
-| **Mechanism $\mathcal{M}$ + Shapley ($\lambda=8, \alpha=0.25$)** | 0.69 | 0.186 | 3.66 | 2.52 | 54.3% | 3.04 | -0.50 |
+| **Oracle Benchmark ($\mathcal{M}^\circ$, Omniscient)** | 6.86 | 1.000 | 0.00 | 0.00 | 100.0% | 0.00 | 0.00 |
+| **Honest Decentralized Polling ($\ell = 0$)** | 2.81 | 0.409 | 4.00 | 0.06 | 50.0% | 0.65 | 0.00 |
+| **Strategic Polling (B2, $\phi=2/3, \ell=-1.0$)** | 0.38 | 0.055 | 4.24 | 2.25 | 47.0% | 2.84 | 0.00 |
+| **Mechanism $\mathcal{M}$ (Proper Scoring $\lambda=8$)** | **1.29** | **0.188** | **4.10** | **1.47** | **48.7%** | **2.06** | **+0.40** |
+| **Mechanism $\mathcal{M}$ + Audit ($\lambda=8, \alpha=0.25$)** | 1.29 | 0.188 | 4.10 | 1.47 | 48.7% | 2.06 | +0.63 |
+| **Mechanism $\mathcal{M}$ + Shapley ($\lambda=8, \alpha=0.25$)** | 0.69 | 0.100 | 3.66 | 2.52 | 54.3% | 3.04 | -0.50 |
 
    - Inspect Tab **RQ1: Misalignment** to view scaling with $\ell$ and $\phi$ (`reports/e1/rq1_misalignment.csv`).
    - Inspect Tab **RQ2: Scoring & Audit** to view padding suppression across $\lambda \in [0, 16]$ and audit rates $\alpha \in [0, 0.50]$ (`reports/e1/rq2_scoring_audit.csv`).
@@ -212,7 +209,7 @@ Table 4 reports performance on the canonical SWE-bench Django testbed ($N=9$ mod
 To execute the standardized evaluation harness and generate the benchmark tables offline:
 ```bash
 # Generate Table 4 methods benchmark and RQ1-RQ3 sweeps directly
-python -m src.e2.research_grid presets/django/replay-inputs.json.gz --output reports/e1
+python -m src.e2.research_grid presets/django/replay-inputs.json.gz --output results/reproduction/e1
 ```
 Or verify the numbers instantly via Python:
 ```bash

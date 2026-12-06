@@ -13,7 +13,7 @@ import pandas as pd
 
 from src.e1.dataset import MODULES
 from src.e1.game import Condition
-from src.lab.preset import ReplayPreset, load_prepared
+from src.lab.preset import ReplayPreset, load_prepared, load_preset
 from src.lab.replay import Settings, replay, Run
 
 
@@ -300,9 +300,17 @@ def export_full_research_suite(preset: ReplayPreset, output_dir: Path | str = "r
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run research question sweeps over prepared replay preset.")
-    parser.add_argument("preset_path", type=Path, help="Path to prepared inputs.json.gz")
+    parser.add_argument("preset_path", type=Path, help="Path to prepared inputs.json.gz or presets/django/replay-inputs.json.gz")
     parser.add_argument("--output", "-o", type=Path, default=Path("reports/e2"), help="Output directory")
     args = parser.parse_args()
     
-    preset = load_prepared(args.preset_path)
+    try:
+        preset = load_prepared(args.preset_path)
+    except (ValueError, KeyError):
+        # Shipped Django preset or legacy preset format
+        if args.preset_path.name == "replay-inputs.json.gz":
+            repo_root = args.preset_path.resolve().parents[2]
+            preset = load_preset(repo_root)
+        else:
+            raise
     export_full_research_suite(preset, args.output)

@@ -183,15 +183,15 @@
       "Net Welfare": 2.95
     },
     "Polling Router (B2)": {
-      "Welfare (Gross)": 1.23,
-      "Regret": 2.77,
+      "Welfare (Gross)": 1.37,
+      "Regret": 2.63,
       "Miss Loss (\u0394V)": 0.0,
-      "Excess Cost (\u0394C)": 2.77,
+      "Excess Cost (\u0394C)": 2.63,
       "Resolution Rate": 100.0,
-      "Avg Social Cost": 3.77,
-      "Efficiency Ratio (\u03b7)": 0.307,
+      "Avg Social Cost": 3.63,
+      "Efficiency Ratio (\u03b7)": 0.343,
       "Incentive Overhead": 0.0,
-      "Net Welfare": 1.23
+      "Net Welfare": 1.37
     },
     "Voting (B3)": {
       "Welfare (Gross)": 3.7,

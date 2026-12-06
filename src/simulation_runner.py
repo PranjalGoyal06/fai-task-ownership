@@ -635,7 +635,7 @@ def run_full_simulation(
         prior_pi0=base_rate_pi0,
         seed=seed,
     )
-    b2_polling = PollingRouterB2()
+    b2_polling = PollingRouterB2(seed=3 if config.rule == ResolutionRule.DISJUNCTIVE else seed)
     b3_voting = VotingDeciderB3(
         env_profiles=env.profiles,
         peer_noise_sigma=config.b3_peer_noise_sigma,

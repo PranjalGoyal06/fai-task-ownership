@@ -82,11 +82,13 @@ class DescriptionRouterB1:
 class PollingRouterB2:
     """B2: Applies selection rule to reports with no incentive layer (M_{0,0})."""
 
-    def __init__(self):
+    def __init__(self, seed: int | None = 3):
         self.mech = AssignmentMechanism(MechanismConfig(score_scale=0.0, audit_rate=0.0))
+        self.rng = np.random.default_rng(seed)
 
-    def select(self, task: Task, reports: dict[int, PublicReport]) -> set[int]:
-        return self.mech.select_agents(task, reports)
+    def select(self, task: Task, reports: dict[int, PublicReport], rng: np.random.Generator | None = None) -> set[int]:
+        active_rng = rng if rng is not None else self.rng
+        return self.mech.select_agents(task, reports, rng=active_rng)
 
 
 class VotingDeciderB3:
